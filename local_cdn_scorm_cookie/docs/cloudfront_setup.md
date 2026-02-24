@@ -166,6 +166,39 @@ After enabling Restrict Viewer Access — verify:
 
 ---
 
+## Step 9 — Customizing Error Pages (Stop XML Errors)
+
+By default, CloudFront returns a raw XML error like `<Code>MissingKey</Code>`. To show a friendly 403 access denied page:
+
+1. AWS Console → CloudFront → Distribution → **Error pages** tab
+2. Click **Create custom error response**
+3. HTTP error code: **403: Forbidden**
+4. Customize error response: **Yes**
+5. Response page path: `/error/403.html` (or create a custom one in S3)
+6. HTTP Response Code: **403: Forbidden** (or 200 if you want to redirect to login)
+7. Click **Create**
+
+---
+
+## Troubleshooting "MissingKey" Error
+
+If you see `<Message>Missing Key-Pair-Id query parameter or cookie value</Message>` even when cookies are visible in DevTools:
+
+### 1. Path Pattern Mismatch (Most Common)
+- **Problem:** Your URL is `dev.aktrea.net/akt/...` but your Moodle setting is `/scorm/*`.
+- **Reason:** The cookie `CloudFront-Policy` is only valid for the path string inside it. If they don't match, CloudFront rejects it.
+- **Fix:** Update Moodle Site Admin → CDN SCORM Cookie → **SCORM Path Pattern** to match your actual CloudFront behavior (e.g., `/akt/*`).
+
+### 2. Behavior Configuration
+- **Problem:** The CloudFront behavior matches but doesn't have "Restrict Viewer Access" set correctly.
+- **Fix:** Go to Behaviours → Edit `/akt/*` → Ensure **Restrict Viewer Access** is `Yes` and assigned to your **Key Group**.
+
+### 3. Distribution Caching
+- **Problem:** Browser is caching the 403 response.
+- **Fix:** Open Incognito window, log in fresh, and try again.
+
+---
+
 ## Failure Conditions
 
 CloudFront returns **403** when:
