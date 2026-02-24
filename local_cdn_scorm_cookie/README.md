@@ -17,9 +17,10 @@ On logout, all 3 cookies are **immediately cleared** — preventing post-logout 
 ## Plugin File Structure
 
 ```
-moodle/local/cloudfrontscorm/
+moodle/local/cdn_scorm_cookie/
 ├── version.php
 ├── settings.php
+├── lib.php
 ├── lang/
 │   └── en/
 │       └── local_cdn_scorm_cookie.php
@@ -68,11 +69,12 @@ cat cloudfront_public_key.pem   # copy this output for next step
 
 ### Step 1: Copy Plugin Files
 ```bash
+# Navigate to Moodle local plugins directory
 cd /var/www/html/moodle/local/
-mkdir -p cloudfrontscorm/lang/en cloudfrontscorm/classes cloudfrontscorm/db
+mkdir -p cdn_scorm_cookie/lang/en cdn_scorm_cookie/classes cdn_scorm_cookie/db
 # copy all plugin files into their respective locations
-chown -R www-data:www-data cloudfrontscorm/
-chmod -R 755 cloudfrontscorm/
+chown -R www-data:www-data cdn_scorm_cookie/
+chmod -R 755 cdn_scorm_cookie/
 ```
 
 ### Step 2: Install Private Key (All LMS Instances)

@@ -73,7 +73,7 @@ if ($hassiteconfig) {
         get_string('cookie_root_domain', 'local_cdn_scorm_cookie'),
         get_string('cookie_root_domain_desc', 'local_cdn_scorm_cookie'),
         '',
-        PARAM_HOST
+        PARAM_RAW_TRIMMED
     ));
 
     // -----------------------------------------------------------------------

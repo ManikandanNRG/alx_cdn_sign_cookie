@@ -3,10 +3,12 @@
 //
 // classes/observer.php — Event handler class for local_cdn_scorm_cookie.
 //
-// Handles 3 Moodle events:
-//   user_loggedin   → Calls cookie_generator::set_signed_cookies()
-//   user_loggedout  → Calls cookie_generator::clear_signed_cookies()
-//   refresh_cookies → Renews cookie expiry on user activity (sliding window)
+// Handles 2 Moodle events:
+//   user_loggedin  → Calls cookie_generator::set_signed_cookies()
+//   user_loggedout → Calls cookie_generator::clear_signed_cookies()
+//
+// Cookie refresh on every page load is handled in lib.php via
+// local_cdn_scorm_cookie_extend_navigation() with a 30-min throttle.
 
 namespace local_cdn_scorm_cookie;
 
@@ -80,49 +82,6 @@ class observer {
         cookie_generator::clear_signed_cookies($cookie_root_domain);
 
         error_log('CDN SCORM Cookie: 🚪 Logout — cookies cleared for user ID ' . $event->userid);
-    }
-
-    // -----------------------------------------------------------------------
-    // EVENT HANDLER 3: refresh_cookies
-    // -----------------------------------------------------------------------
-    /**
-     * Refresh CloudFront signed cookie expiry on Moodle user activity.
-     *
-     * Implements "Option A — Refresh on every Moodle page load" (Part8 § 8).
-     * Creates a sliding session window — cookies stay alive as long as the
-     * user is active, preventing mid-SCORM-session 403 errors.
-     *
-     * @param \core\event\user_updated $event
-     */
-    public static function refresh_cookies(\core\event\user_updated $event): void {
-
-        global $USER;
-
-        // Only refresh for the currently logged-in user.
-        if (empty($USER->id) || $USER->id != $event->userid) {
-            return;
-        }
-
-        // Skip guests and unauthenticated users.
-        if (!isloggedin() || isguestuser()) {
-            return;
-        }
-
-        $config = self::get_config();
-        if ($config === null) {
-            return;
-        }
-
-        $expiry_timestamp = time() + $config['cookie_expiry'];
-
-        // Silent refresh — no per-request log spam.
-        cookie_generator::set_signed_cookies(
-            $config['scorm_path'],
-            $expiry_timestamp,
-            $config['key_path'],
-            $config['key_pair_id'],
-            $config['cookie_root_domain']
-        );
     }
 
     // -----------------------------------------------------------------------

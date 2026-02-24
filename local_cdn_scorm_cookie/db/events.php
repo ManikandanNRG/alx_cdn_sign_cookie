@@ -3,10 +3,13 @@
 //
 // db/events.php — Event observer registration for local_cdn_scorm_cookie.
 //
-// Registers 3 event handlers:
+// Registers 2 event handlers:
 //   1. user_loggedin  → Set signed cookies (on every login, including SSO)
 //   2. user_loggedout → Clear cookies (mandatory per v3 spec §10)
-//   3. user_updated   → Refresh cookie expiry (sliding window — Option A, §8)
+//
+// NOTE: Cookie refresh on page load is handled in lib.php via
+//       local_cdn_scorm_cookie_extend_navigation() — NOT via user_updated
+//       which only fires on user record changes, not on every page load.
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -36,16 +39,5 @@ $observers = [
         'priority'  => 200,
     ],
 
-    // ------------------------------------------------------------------
-    // EVENT 3: Session/page activity — refresh cookie expiry (Option A, §8)
-    //   Keeps cookies alive as long as the user is active in Moodle.
-    //   Prevents mid-session expiry for users who remain on SCORM content
-    //   without navigating to other Moodle pages.
-    // ------------------------------------------------------------------
-    [
-        'eventname' => '\core\event\user_updated',
-        'callback'  => '\local_cdn_scorm_cookie\observer::refresh_cookies',
-        'priority'  => 200,
-    ],
-
 ];
+

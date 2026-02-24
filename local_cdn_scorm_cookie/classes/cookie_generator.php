@@ -121,7 +121,9 @@ class cookie_generator {
             return false;
         }
 
-        openssl_free_key($private_key);
+        // Free key resource — use unset() for PHP 7.x / 8.x compatibility.
+        // openssl_free_key() was removed in PHP 8.1; unset() works on all versions.
+        unset($private_key);
 
         // ------------------------------------------------------------------
         // 6. Encode to CloudFront-safe Base64
@@ -154,7 +156,22 @@ class cookie_generator {
         ];
 
         // ------------------------------------------------------------------
-        // 9. Set the 3 CloudFront signed cookies
+        // 9. Guard: ensure HTTP headers have not been sent yet (BUG 3 fix)
+        //    setcookie() silently fails when headers are already sent.
+        //    This gives the admin an exact file+line diagnostic in the error log.
+        // ------------------------------------------------------------------
+        if (headers_sent($hs_file, $hs_line)) {
+            error_log(sprintf(
+                'CDN SCORM Cookie: ❌ Cannot set cookies — headers already sent in %s on line %d. '
+                    . 'Check for whitespace/BOM before <?php in any plugin file.',
+                $hs_file,
+                $hs_line
+            ));
+            return false;
+        }
+
+        // ------------------------------------------------------------------
+        // 10. Set the 3 CloudFront signed cookies
         // ------------------------------------------------------------------
         $results = [
             setcookie('CloudFront-Key-Pair-Id', $key_pair_id,      $cookie_options),
